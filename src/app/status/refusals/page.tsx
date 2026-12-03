@@ -49,7 +49,7 @@ export default async function RefusalsPage() {
 
   return (
     <article className="container mx-auto px-4 py-7 sm:px-6 lg:px-8">
-      <PageIntro eyebrow="About · refusing sites" title={TITLE} description={DESCRIPTION} />
+      <PageIntro title={TITLE} description={DESCRIPTION} />
       <MetricStrip
         metrics={[
           { value: rows.length, label: 'sources refused' },
@@ -106,7 +106,7 @@ export default async function RefusalsPage() {
                           <td className="py-2.5 pr-3 align-top">
                             {row.bodyName}
                             {row.tier ? (
-                              <span className="block font-mono text-xs text-muted-foreground">
+                              <span className="block text-xs text-muted-foreground">
                                 Tier {row.tier}
                               </span>
                             ) : null}

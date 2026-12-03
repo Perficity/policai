@@ -5,12 +5,14 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
   type ReactNode,
 } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, ChevronDown, List, Search, Table2 } from 'lucide-react';
 import { FollowControl } from '@/components/follow-control';
 import { FilterControls, type FilterGroup } from '@/components/filter-sidebar';
+import { PolicyPreview } from '@/components/policy-preview';
 import { PolicyTable } from '@/components/policy-table';
 import { LEGISLATIVE_STAGE_NAMES } from '@/lib/legislation/overview';
 import { registerParams, registerStage, type RegisterPolicy, selectRegisterPolicies, updateRegisterState, type PolicySortDirection, type PolicySortField, type PolicyViewMode } from '@/lib/policy-register';
@@ -117,6 +119,13 @@ export function PolicyBrowser({
   }, []);
 
   const filteredPolicies = useMemo(() => selectRegisterPolicies(policies, deferredState), [policies, deferredState]);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const previewed = filteredPolicies.find((policy) => policy.id === previewId) ?? null;
+  const closePreview = () => {
+    const opener = document.querySelector<HTMLElement>(`[data-preview-for=${JSON.stringify(previewId)}]`);
+    setPreviewId(null);
+    opener?.focus();
+  };
 
   const countFor = (
     key: keyof Pick<Policy, 'jurisdiction' | 'type' | 'status'>,
@@ -233,7 +242,7 @@ export function PolicyBrowser({
           straight to the source.
         </p>
       </div>
-      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_240px] xl:gap-10">
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_340px] xl:gap-8">
         <section
           id="policy-register"
           aria-labelledby="policy-register-heading"
@@ -258,7 +267,7 @@ export function PolicyBrowser({
                 onChange={(event) => setSearch(event.target.value)}
                 className="h-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
               />
-              <kbd className="hidden whitespace-nowrap rounded-[var(--radius-control)] border border-[var(--rule-hair)] bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground sm:block">
+              <kbd className="hidden whitespace-nowrap rounded-[var(--radius-control)] border border-[var(--rule-hair)] bg-muted/60 px-1.5 py-0.5 font-sans text-xs text-muted-foreground sm:block">
                 Ctrl / ⌘ K
               </kbd>
             </div>
@@ -270,7 +279,7 @@ export function PolicyBrowser({
           >
             {jurisdictionShortcuts(
               'inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[var(--radius-control)] border border-[var(--rule-hair)] bg-card px-3 text-xs text-muted-foreground transition-colors duration-[var(--dur-fast)] hover:border-[var(--rule)] hover:bg-[var(--row-hover)] hover:text-foreground aria-pressed:border-primary/40 aria-pressed:bg-secondary aria-pressed:font-medium aria-pressed:text-primary',
-              'font-mono text-[length:var(--type-label)] tabular-nums opacity-80',
+              'text-[length:var(--type-label)] tabular-nums opacity-80',
             )}
           </div>
           <div
@@ -423,22 +432,30 @@ export function PolicyBrowser({
             sortField={sortField}
             sortDirection={sortDirection}
             onSort={handleSort}
+            previewId={previewed?.id ?? null}
+            onPreview={(id) => setPreviewId((current) => (current === id ? null : id))}
           />
         </section>
         <aside
           aria-label="Register overview"
-          className="space-y-6 border-t border-[var(--rule-hair)] pt-6 xl:border-l xl:border-t-0 xl:pl-7 xl:pt-0"
+          className="border-t border-[var(--rule-hair)] pt-6 xl:self-stretch xl:border-t-0 xl:pt-0"
         >
-          <section className="hidden border-t-2 border-[var(--rule-heavy)] pt-3 xl:block">
+          {previewed ? (
+            <div className="hidden h-full xl:block">
+              <PolicyPreview policy={previewed} onClose={closePreview} />
+            </div>
+          ) : null}
+          <div className={cn('space-y-6', previewed && 'xl:hidden')}>
+          <section className="hidden xl:block">
             <h2 className="section-title">Browse by jurisdiction</h2>
             <div className="mt-2.5 grid grid-cols-2 gap-x-5 gap-y-0.5 xl:grid-cols-1">
               {jurisdictionShortcuts(
                 'flex min-h-10 items-center justify-between gap-3 rounded-[var(--radius-control)] px-2 -mx-2 text-left text-xs text-muted-foreground transition-colors duration-[var(--dur-fast)] hover:bg-[var(--row-hover)] hover:text-foreground aria-pressed:bg-secondary aria-pressed:font-semibold aria-pressed:text-primary',
-                'rounded-[var(--radius-control)] bg-muted/70 px-1.5 py-0.5 font-mono text-[length:var(--type-label)] tabular-nums',
+                'rounded-[var(--radius-control)] bg-muted/70 px-1.5 py-0.5 text-[length:var(--type-label)] tabular-nums',
               )}
             </div>
           </section>
-          <section className="border-t-2 border-[var(--rule-heavy)] pt-3 xl:border-t xl:border-[var(--rule-hair)] xl:pt-5">
+          <section className="xl:border-t xl:border-[var(--rule-hair)] xl:pt-5">
             <h2 className="section-title">Browse by theme</h2>
             <ul className="mt-2.5 space-y-0.5">
               {DISCOVERY_THEMES.map((theme) => {
@@ -505,6 +522,7 @@ export function PolicyBrowser({
               </Link>
             </section>
           ) : null}
+          </div>
         </aside>
       </div>
     </div>

@@ -52,8 +52,7 @@ function sydneyMonthRank(development: DevelopmentRow): number {
 }
 
 function monthKey(development: DevelopmentRow): string {
-  return auDate(new Date(development.publishedAt || development.detectedAt), { month: 'long', year: 'numeric', timeZone: 'Australia/Sydney' })
-    .toUpperCase();
+  return auDate(new Date(development.publishedAt || development.detectedAt), { month: 'long', year: 'numeric', timeZone: 'Australia/Sydney' });
 }
 
 /**
@@ -274,7 +273,6 @@ export function DevelopmentsBrowser({
     <div className="container mx-auto px-4 py-7 sm:px-6 lg:px-8">
       <PageIntro
         title="Policy developments"
-        eyebrow="Updates · developments"
         description="Updates found on official sources. Records an editor has checked are listed separately from leads that are still unconfirmed."
       />
       <div className="reveal">
@@ -306,7 +304,7 @@ export function DevelopmentsBrowser({
           )}
         >
           Verified
-          <span className="rounded-[var(--radius-control)] bg-muted px-1.5 py-0.5 font-mono text-xs tabular-nums text-muted-foreground">
+          <span className="rounded-[var(--radius-control)] bg-muted px-1.5 py-0.5 text-xs tabular-nums text-muted-foreground">
             {verified.length}
           </span>
         </button>
@@ -323,7 +321,7 @@ export function DevelopmentsBrowser({
           )}
         >
           Unconfirmed
-          <span className="rounded-[var(--radius-control)] bg-muted px-1.5 py-0.5 font-mono text-xs tabular-nums text-muted-foreground">
+          <span className="rounded-[var(--radius-control)] bg-muted px-1.5 py-0.5 text-xs tabular-nums text-muted-foreground">
             {radar.length}
           </span>
         </button>

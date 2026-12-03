@@ -129,7 +129,7 @@ function Section({
         className="flex items-center gap-2 border-t-2 border-[var(--rule-heavy)] border-b border-b-[var(--rule-hair)] py-2.5 label-caps font-medium text-foreground"
       >
         {title}{' '}
-        <span className="rounded-[var(--radius-control)] bg-muted px-1.5 py-0.5 font-mono text-muted-foreground normal-case tracking-normal tabular">
+        <span className="rounded-[var(--radius-control)] bg-muted px-1.5 py-0.5 text-muted-foreground normal-case tracking-normal tabular">
           {count}
         </span>
       </h2>
@@ -155,7 +155,6 @@ export default async function LegislationPage() {
     <div className="container mx-auto px-4 py-7 sm:px-6 lg:px-8">
       <PageIntro
         title="Legislation"
-        eyebrow="Legislation · bills and laws"
         description="AI-related bills, Acts and legislative instruments in the register, tracked through Parliament from their official pages. Every stage links to its source."
       />
       <div className="reveal">
