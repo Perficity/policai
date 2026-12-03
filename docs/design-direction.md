@@ -1,8 +1,8 @@
 # Design direction
 
-Policai is an app shell around a register. Since the 2026-12 redesign the root site (`policai.org`) uses a neutral grey palette with one green accent, Inter for every interface role, a left sidebar for navigation, and a content panel that sits on the chrome. Dark and light are equal themes. This replaced the editorial-index identity (warm paper, Georgia titles, mono small-caps labels) that the 2026-10-16 review (`~/Reports/2026-10-16-policai-design-review/`) had confirmed; Daniel chose the app direction on 2026-12-03 from three prototypes.
+Policai is an app shell around a register. Since the 2026-12 redesign every site uses a neutral grey palette with one green accent, Inter for every interface role, a left sidebar for navigation, and a content panel that sits on the chrome. Dark and light are equal themes. This replaced the editorial-index identity (warm paper, Georgia titles, mono small-caps labels) that the 2026-10-16 review (`~/Reports/2026-10-16-policai-design-review/`) had confirmed; Daniel chose the app direction on 2026-12-03 from three prototypes.
 
-Policai A2J and Policai Audit keep the editorial identity. They read the shared values in `design/tokens.css`; root Policai overrides colour, font roles and heading sizes in the `:root` block of `src/app/globals.css` (see [ui-reference.md](./ui-reference.md#shared-design-tokens)).
+All three sites (root Policai, Policai A2J in `apps/probono/dashboard`, Policai Audit in `apps/audit`) read the palette, font roles and heading sizes from `design/tokens.css` (see [ui-reference.md](./ui-reference.md#shared-design-tokens)).
 
 ## Principles
 
@@ -24,7 +24,23 @@ From 1024px a fixed 15rem sidebar (`Header.tsx`, `aside[aria-label="Site"]`) lis
 
 ## Register home
 
-The register list is two-line rows: title, then jurisdiction, type, source state and the official-source link, with status and key date on the right. The summary is not in the row. From 1280px a row's Preview button opens the record in the right column (`policy-preview.tsx`): summary, every recorded date, jurisdiction, type, agency, themes and source state, with links to the record and the official source. The preview replaces the overview rail (jurisdictions, themes, deadlines, coming up) until it is closed. It is local state, not part of the URL, and below 1280px the button is not rendered visible, so the title link is the only way into a record there. The analysis carousel above the list is a compact strip with a thumbnail.
+The page opens with a sticky bar: the title, the result count, search, sort and the list or table toggle. A second row holds the four filter disclosures and the active filter chips. Below it the list is single-line 44px rows: status dot, title with the first agency in muted text, type and jurisdiction chips, key date and an icon link to the official source. Under 768px a row is two lines and the chips move under the title. The status dot carries the status as its accessible name; proposed and not-yet-in-effect records use a dashed ring, so status does not rest on hue alone.
+
+From 1280px the right column is flush to the list with a hairline between them. With nothing selected it shows the latest analysis piece, upcoming deadlines, coming-up dates and the two theme links. Clicking a row, or its Preview button (visible on keyboard focus), swaps that column for the record preview (`policy-preview.tsx`): summary, every recorded date, jurisdiction, type, agency, themes and source state, with links to the record and the official source. Preview state is local, not part of the URL. A row whose record is past its review interval shows "Review due" beside the title ([trust-model.md](./trust-model.md)); verified rows carry no label. In table view the list takes the full width and the overview sits under it. Below 1280px there is no preview and the overview sits under the list.
+
+The register home has no analysis carousel; one link to the latest piece replaced it on 2026-12-03.
+
+## Record page
+
+`/policies/[id]` has a sticky breadcrumb bar, a reading column (title, summary, actions, tabs, related sections) and, from 1280px, a flush properties column ("At a glance") in place of the earlier card.
+
+## Other pages
+
+Every other page opens with `PageIntro` (`src/components/layout/PageIntro.tsx`): a slim bar with a 15px title, muted inline counts from `MetricStrip`, actions on the right, a one-paragraph description and a hairline. `FilterBar` is a strip of 32px controls with the result count on the right. Lists are one-line or two-line rows with a status or jurisdiction dot, title, muted secondary line, chip and right-aligned date; group headers are tinted 36px rows. Report pages (status, refusals, reuse, methodology) use `PageSection`. `CourtsAnalysis` is a server component so the file-backed article helpers stay off the client.
+
+## Policai Audit and Policai A2J
+
+Audit's marketing pages (`/`, `/demo`, `/pack`, `/login`) keep their structure in the shared type and palette under `apps/audit/src/app/(site)`. Its workspace pages under `(workspace)` use the same sidebar shell as the root site (`WorkspaceNav.tsx`), a page bar (`PageBar.tsx`) and dense tracker rows with the detail drawer as a properties column. A2J uses the same shell around the radar feed.
 
 ## Share image and icon
 
