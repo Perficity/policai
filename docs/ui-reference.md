@@ -9,22 +9,23 @@ research interface contracts see
 
 ## Shared design tokens
 
-`design/tokens.css` is the single source for values both sites share: type
-scale (`--type-*`), label tracking (`--tracking-label`, `--tracking-caps`,
-`--tracking-eyebrow`), font roles (`--font-sans`, `--font-display`,
-`--font-mono`), spacing (`--space-*`, `--touch-target`), radii (`--radius`,
-`--radius-control`, `--radius-surface`, `--radius-pill`), focus ring
-(`--focus-ring-*`), core, status, selected-control (`--selected-*`) and
-row-hover colours, rules, shadows and motion. The A2J Workers build sees only
-`apps/probono/dashboard`, so neither app imports across that boundary.
+`design/tokens.css` is the single source for values shared across all three
+sites (Policai, Policai A2J, and Policai Audit): type scale (`--type-*`), label
+tracking (`--tracking-label`, `--tracking-caps`, `--tracking-eyebrow`), font
+roles (`--font-sans`, `--font-display`, `--font-mono`), spacing (`--space-*`,
+`--touch-target`), radii (`--radius`, `--radius-control`, `--radius-surface`,
+`--radius-pill`), focus ring (`--focus-ring-*`), core, status, selected-control
+(`--selected-*`) and row-hover colours, rules, shadows and motion. Each
+Cloudflare Workers build sees only its own app directory (`apps/probono/dashboard`
+for A2J, `apps/audit` for Audit), so apps do not import across boundaries.
 `node scripts/sync-design-tokens.mjs` writes byte-identical copies to
-`src/app/design-tokens.css` and
-`apps/probono/dashboard/app/design-tokens.css`; both apps import their copy
-from `globals.css`. Never edit a copy. `src/lib/design-tokens-sync.test.ts`
-(in `npm run test`, so `npm run check`) fails when a copy drifts. Keep
-app-only values (Policai's `--jd-*`, A2J's `--s-*` stream colours) in each
-app's `globals.css`, and don't redeclare a shared token there. When an
-app-only token has the same value as a shared one, write it as an alias
+`src/app/design-tokens.css`, `apps/probono/dashboard/app/design-tokens.css`, and
+`apps/audit/src/app/design-tokens.css`; all three apps import their copy from
+`globals.css`. Never edit a copy. `src/lib/design-tokens-sync.test.ts` (in
+`npm run test`, so `npm run check`) fails when any of the three copies drifts.
+Keep app-only values (Policai's `--jd-*`, A2J's `--s-*` stream colours) in each
+app's `globals.css`, and don't redeclare a shared token there. When an app-only
+token has the same value as a shared one, write it as an alias
 (`--destructive: var(--alarm)`), not a second copy of the hex pair.
 
 In Policai's stylesheets (`src/app/globals.css`,
@@ -42,9 +43,11 @@ the focus-ring width and colour with a 1px offset, so the ring stays inside
 the cell grid; the selected cell keeps its own outline.
 
 `src/lib/design-tokens-unused.test.ts` (also in `npm run test`) fails when a
-custom property declared in either app's CSS is never read. Each app is
-checked against its own files, and a shared token passes when either app
-reads it. A property counts as read when:
+custom property declared in root Policai (`src`), A2J
+(`apps/probono/dashboard`), or Policai Audit (`apps/audit/src`) CSS is never
+read. Each app is checked against its own files, and a shared token from
+`design/tokens.css` passes when any of the three apps reads it. A property
+counts as read when:
 
 - a rule reads it with `var()`, or another property that is itself read does;
 - a script names it, or builds it from a template (`var(--jd-${id})`);
@@ -52,14 +55,10 @@ reads it. A property counts as read when:
   by `bg-card`, the `md` radius by `rounded-md`);
 - it is a `--tw-prose-*` variable and the `prose` class is rendered.
 
-Delete a property the test reports, or its `@theme` mapping; do not add it to
-the allowlist. `NOT_YET_ADOPTED` in that file lists the shared tokens no app
-reads yet; it is empty now. Add a name with a new shared token no app reads
-yet, and remove it in the change that first uses the token. The test does not
-fail on a stale entry, so that parallel changes can adopt a token in any
-order. Its fixtures use made-up token names on purpose: Tailwind scans test
-files and Markdown for class and variable names, so a real theme name there
-adds CSS to the build.
+Delete a property the test reports, or its `@theme` mapping; there is no
+allowlist (`NOT_YET_ADOPTED` has been removed). Its fixtures use made-up token
+names on purpose: Tailwind scans test files and Markdown for class and
+variable names, so a real theme name there adds CSS to the build.
 
 ## Header, Client Boundary, and Theme Init
 
