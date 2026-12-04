@@ -5,10 +5,11 @@ export interface NavItem {
 }
 
 export const MARKETING_NAV: readonly NavItem[] = [
-  { href: '/pack', label: 'Audit Packs', matchPrefixes: ['/pack', '/packs'] },
-  { href: '/demo', label: 'Live Demo', matchPrefixes: ['/demo'] },
+  { href: '/', label: 'Overview', matchPrefixes: ['/'] },
+  { href: '/demo', label: 'Sample workspace', matchPrefixes: ['/demo'] },
+  { href: '/pack', label: 'Audit packs', matchPrefixes: ['/pack', '/packs'] },
   { href: '/pricing', label: 'Pricing', matchPrefixes: ['/pricing'] },
-  { href: '/workspaces', label: 'Workspaces', matchPrefixes: ['/workspaces'] },
+  { href: '/workspaces', label: 'Your workspaces', matchPrefixes: ['/workspaces'] },
 ];
 
 export const WORKSPACE_NAV: readonly NavItem[] = [
