@@ -336,6 +336,21 @@ describe('PolicyDetailTabs verbatim official text and Audit link', () => {
 });
 
 describe('PolicyDetailTabs clause deep links', () => {
+  const firstClause = clauseDeepLinkBundle.chunks[0];
+  const secondClause = {
+    ...firstClause,
+    id: 'chunk-2',
+    sequence: 2,
+    locator: 'Section 2',
+    anchorSlug: 'section-2',
+    excerpt: 'Bounded excerpt of Section 2.',
+  };
+  const twoClauseDeepLinkBundle: PolicyChunkBundle = {
+    ...clauseDeepLinkBundle,
+    chunkCount: 2,
+    chunks: [firstClause, secondClause],
+  };
+
   function stubMatchMedia(matches: boolean) {
     Object.defineProperty(window, 'matchMedia', {
       configurable: true,
@@ -387,6 +402,90 @@ describe('PolicyDetailTabs clause deep links', () => {
         block: 'start',
       });
     });
+  });
+
+  it('focuses and scrolls the deep-linked clause once async chunk hydration delivers it', async () => {
+    window.history.replaceState({}, '', '/policies/record-1#chunk-section-1');
+    let releaseChunks: () => void = () => {};
+    const chunksReady = new Promise<void>((resolve) => {
+      releaseChunks = resolve;
+    });
+    vi.spyOn(globalThis, 'fetch').mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          chunksReady.then(() =>
+            resolve(
+              new Response(
+                JSON.stringify({ success: true, data: { ...clauseDeepLinkBundle, policyId: policy.id } }),
+                { status: 200, headers: { 'Content-Type': 'application/json' } },
+              ),
+            ),
+          );
+        }),
+    );
+
+    render(<PolicyDetailTabs policy={policy} hasIndexedChunks />);
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: /Clauses/ })).toHaveAttribute('aria-selected', 'true');
+    });
+    expect(document.getElementById('chunk-section-1')).toBeNull();
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+
+    releaseChunks();
+
+    const chunk = await waitFor(() => {
+      const target = document.getElementById('chunk-section-1');
+      expect(target).not.toBeNull();
+      return target!;
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(chunk);
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({
+        behavior: 'smooth',
+        block: 'start',
+      });
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it('focuses the deep-linked clause exactly once when SSR chunks are already present', async () => {
+    window.history.replaceState({}, '', '/policies/record-1#chunk-section-1');
+    render(<PolicyDetailTabs policy={policy} chunkBundle={clauseDeepLinkBundle} />);
+    await waitFor(() => {
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1);
+  });
+
+  it('re-activates focus and scroll when hashchange navigates to another #chunk- anchor', async () => {
+    window.history.replaceState({}, '', '/policies/record-1');
+    render(<PolicyDetailTabs policy={policy} chunkBundle={twoClauseDeepLinkBundle} />);
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+
+    window.location.hash = '#chunk-section-1';
+    const first = await waitFor(() => {
+      const target = document.getElementById('chunk-section-1');
+      expect(target).not.toBeNull();
+      return target!;
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(first);
+    });
+    expect(screen.getByRole('tab', { name: /Clauses/ })).toHaveAttribute('aria-selected', 'true');
+
+    window.location.hash = '#chunk-section-2';
+    const second = await waitFor(() => {
+      const target = document.getElementById('chunk-section-2');
+      expect(target).not.toBeNull();
+      return target!;
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(second);
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(2);
   });
 });
 

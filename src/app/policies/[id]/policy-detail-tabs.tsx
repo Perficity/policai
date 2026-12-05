@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, useId, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, useId, type ReactNode } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -276,6 +276,7 @@ export function PolicyDetailTabs({
   const [activeTab, setActiveTab] = useState<TabId>('overview');
   const baseId = useId();
   const [highlightedAnchor, setHighlightedAnchor] = useState<string | null>(null);
+  const [pendingDeepLinkSlug, setPendingDeepLinkSlug] = useState<string | null>(null);
   const [hydratedBundle, setHydratedBundle] = useState<PolicyChunkBundle | null>(null);
   const resolvedChunkBundle =
     hydratedBundle?.policyId === policy.id ? hydratedBundle : chunkBundle;
@@ -321,17 +322,32 @@ export function PolicyDetailTabs({
       const slug = decodeURIComponent(hash.slice('#chunk-'.length));
       setActiveTab('clauses');
       setHighlightedAnchor(slug);
-      window.requestAnimationFrame(() => {
-        const target = document.getElementById(`chunk-${slug}`);
-        if (!target) return;
-        target.focus({ preventScroll: true });
-        target.scrollIntoView({ behavior: smoothScrollBehavior(), block: 'start' });
-      });
+      setPendingDeepLinkSlug(slug);
     };
     activateFromHash();
     window.addEventListener('hashchange', activateFromHash);
     return () => window.removeEventListener('hashchange', activateFromHash);
   }, []);
+
+  const deepLinkActivatedSlug = useRef<string | null>(null);
+  const deepLinkTargetPresent =
+    pendingDeepLinkSlug !== null &&
+    highlightedAnchor === pendingDeepLinkSlug &&
+    (resolvedChunkBundle?.chunks ?? []).some((chunk) => chunk.anchorSlug === pendingDeepLinkSlug);
+
+  useEffect(() => {
+    if (!deepLinkTargetPresent || pendingDeepLinkSlug === null) return;
+    if (deepLinkActivatedSlug.current === pendingDeepLinkSlug) return;
+    const target = document.getElementById(`chunk-${pendingDeepLinkSlug}`);
+    if (!target) return;
+    const frame = window.requestAnimationFrame(() => {
+      if (deepLinkActivatedSlug.current === pendingDeepLinkSlug) return;
+      deepLinkActivatedSlug.current = pendingDeepLinkSlug;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ behavior: smoothScrollBehavior(), block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [deepLinkTargetPresent, pendingDeepLinkSlug, resolvedChunkBundle]);
 
   const downloadPolicy = () => {
     const blob = new Blob([JSON.stringify(policy, null, 2)], {
