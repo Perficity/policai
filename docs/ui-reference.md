@@ -396,3 +396,22 @@ announced as `Showing 0 of N pieces`; an unknown `?type=` value is ignored and
 reads as `all formats`. `analysis-type-filter.test.tsx` and
 `analysis/page.test.tsx` pin the counts, the live-region text (plural and
 singular), the empty-format state and the unknown-value fallback.
+
+## Filter search clear and Escape
+
+The shared `FilterSearch` control (`src/components/filter-bar.tsx`, used by
+`/courts` and `/developments`) gives every consumer an explicit accessible
+clear path instead of relying on the browser-specific native
+`<input type="search">` widget. While the field holds text, a 24×24
+`Clear search` button (the shared `X` icon, `aria-label="Clear search"`,
+global `:focus-visible` ring) sits at the input's right edge and the
+decorative `/` hint yields that space; the input's right padding widens so
+typed text never overlaps the button. Clicking the button calls
+`onChange('')` and moves focus back to the input.
+
+Pressing `Escape` while the input is focused and non-empty clears the field
+and calls `preventDefault()` and `stopPropagation()`, so the header's
+mobile-menu Escape handler does not fire at the same time; with an empty
+field `Escape` passes through untouched so the menu still closes.
+`filter-bar.test.tsx` pins the button's visibility toggle, the hint swap,
+clear-plus-focus-return on click, and both Escape states.
